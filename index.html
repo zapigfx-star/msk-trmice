@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSK Trmice — Městský sportovní klub</title>
+<!-- Helvetica-based font stack -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --red: #C41E3A;
+  --red-dark: #9E1830;
+  --red-light: #E8334F;
+  --black: #111111;
+  --dark: #1a1a1a;
+  --dark2: #222222;
+  --dark3: #2a2a2a;
+  --gray: #888888;
+  --light-gray: #f4f4f4;
+  --white: #ffffff;
+  --gold: #D4A843;
+  --sidebar-w: 320px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: #f7f7f8;
+  color: #333;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,h2,h3,h4,h5,h6 { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+
+/* ===== INLINE SVG ICONS ===== */
+.icon {
+  display: inline-block;
+  width: 16px; height: 16px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.icon-lg { width: 20px; height: 20px; }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  background: var(--black);
+  color: #aaa;
+  font-size: 0.75rem;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.top-bar .container { display: flex; justify-content: space-between; align-items: center; }
+.top-bar a { color: #999; text-decoration: none; transition: color 0.2s; }
+.top-bar a:hover { color: var(--red); }
+.top-bar .socials { display: flex; gap: 10px; }
+.top-bar .socials a {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.06); transition: all 0.3s;
+}
+.top-bar .socials a:hover { background: var(--red); transform: translateY(-1px); }
+.top-bar .socials svg { width: 13px; height: 13px; fill: #999; }
+.top-bar .socials a:hover svg { fill: #fff; }
+
+/* ===== HEADER ===== */
+.header {
+  background: rgba(26,26,26,0.95);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 1000;
+  transition: all 0.35s;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.header.scrolled {
+  box-shadow: 0 4px 30px rgba(0,0,0,0.6);
+  background: rgba(17,17,17,0.98);
+}
+.header .container {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 68px;
+}
+.logo-area { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.logo-area .logo-img {
+  width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(196,30,58,0.3); transition: border-color 0.3s;
+}
+.logo-area:hover .logo-img { border-color: var(--red); }
+.logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+.logo-text .name {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.45rem; font-weight: 700;
+  color: var(--white); letter-spacing: 3px;
+}
+.logo-text .sub {
+  font-size: 0.6rem; color: rgba(255,255,255,0.35); text-transform: uppercase;
+  letter-spacing: 3px; font-weight: 500;
+}
+
+/* NAV */
+nav { display: flex; align-items: center; gap: 2px; }
+nav a {
+  color: rgba(255,255,255,0.6); text-decoration: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px;
+  padding: 8px 14px; border-radius: 6px; transition: all 0.25s; cursor: pointer;
+  position: relative;
+}
+nav a:hover { color: var(--white); }
+nav a.active { color: var(--white); }
+nav a.active::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 2px; background: var(--red); border-radius: 2px;
+}
+.nav-dropdown { position: relative; }
+.nav-dropdown .dropdown-menu {
+  display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: var(--dark2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+  min-width: 200px; padding: 8px 0; z-index: 100;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+}
+.nav-dropdown:hover .dropdown-menu { display: block; }
+.dropdown-menu a { display: block; padding: 9px 18px; font-size: 0.8rem; border-radius: 0; color: rgba(255,255,255,0.6); }
+.dropdown-menu a:hover { background: rgba(196,30,58,0.15); color: #fff; }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+.hamburger span { width: 26px; height: 2.5px; background: #fff; border-radius: 2px; transition: 0.3s; }
+
+/* ===== TICKER ===== */
+.ticker {
+  background: var(--black); color: rgba(255,255,255,0.5); overflow: hidden;
+  height: 38px; display: flex; align-items: center;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+.ticker-track { display: flex; animation: tickerScroll 40s linear infinite; white-space: nowrap; }
+.ticker-track span { padding: 0 40px; font-size: 0.72rem; font-weight: 400; letter-spacing: 0.3px; }
+.ticker-track span::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--red); margin-right: 14px; vertical-align: middle; }
+@keyframes tickerScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ===== HERO ===== */
+.hero {
+  position: relative; height: 80vh; max-height: 720px; min-height: 540px;
+  color: white; overflow: hidden; background: var(--black);
+}
+/* Background image */
+.hero-bg {
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1920&q=85') center 25%/cover no-repeat;
+}
+/* Dark overlays - bottom gradient + left side for text readability */
+.hero-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(17,17,17,0.5) 0%, rgba(17,17,17,0.15) 35%, rgba(17,17,17,0.5) 65%, rgba(17,17,17,1) 100%);
+}
+.hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(17,17,17,0.92) 0%, rgba(17,17,17,0.6) 35%, transparent 60%);
+}
+/* Red diagonal accent stripe */
+.hero-stripe {
+  position: absolute; right: -5%; top: -10%; width: 45%; height: 130%;
+  background: var(--red); opacity: 0.07; z-index: 1;
+  transform: skewX(-8deg);
+}
+/* Giant watermark badge */
+.hero-watermark {
+  position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+  width: 380px; height: 380px; z-index: 1; opacity: 0.04;
+  border-radius: 50%;
+  background: url('https://www.sportmap.cz/sport/fotbal/sport-klub/msk-trmice-id.png') center/contain no-repeat;
+  filter: grayscale(1) brightness(3);
+}
+
+/* Main layout container */
+.hero-inner {
+  position: relative; z-index: 2; width: 100%; max-width: 1280px; height: 100%;
+  margin: 0 auto; padding: 0 40px;
+  display: flex; align-items: stretch;
+}
+
+/* Left content column */
+.hero-left {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 40px 0 80px;
+  max-width: 600px;
+}
+.hero-season {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 4px; text-transform: uppercase;
+  margin-bottom: 24px; color: rgba(255,255,255,0.35);
+}
+.hero-season .season-dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; }
+.hero-season .season-text { color: var(--red); }
+.hero h1 {
+  font-size: 5rem; font-weight: 700; line-height: 0.9; margin-bottom: 18px;
+  letter-spacing: -2px; text-shadow: 0 2px 40px rgba(0,0,0,0.3);
+}
+.hero h1 .hero-sub { display: block; font-size: 1.1rem; letter-spacing: 10px; font-weight: 400; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+.hero-desc {
+  font-size: 0.9rem; color: rgba(255,255,255,0.4); margin-bottom: 28px;
+  max-width: 380px; line-height: 1.7; font-weight: 400;
+}
+.hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+/* Right column - next match card */
+.hero-right {
+  display: flex; align-items: center; margin-left: auto; padding-bottom: 60px;
+}
+.hero-next-match {
+  background: rgba(17,17,17,0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.06); padding: 0; min-width: 320px;
+  overflow: hidden;
+}
+.hero-next-match-top {
+  background: var(--red); padding: 12px 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-next-match-label {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase; color: white;
+}
+.hero-next-match-pulse {
+  width: 8px; height: 8px; border-radius: 50%; background: white;
+  animation: matchPulse 2s ease-in-out infinite;
+}
+@keyframes matchPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+.hero-next-match-body { padding: 24px; }
+.hero-match-teams { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.45rem; font-weight: 700; line-height: 1.3; margin-bottom: 18px; }
+.hero-match-vs { color: var(--red); font-size: 0.8rem; display: block; margin: 6px 0; font-weight: 500; letter-spacing: 3px; }
+.hero-match-info { display: flex; flex-direction: column; gap: 8px; }
+.hero-match-info span {
+  font-size: 0.78rem; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 10px;
+}
+.hero-match-info span svg { width: 14px; height: 14px; fill: var(--red); flex-shrink: 0; opacity: 0.7; }
+
+/* Stats strip at bottom of hero */
+.hero-stats-strip {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 4;
+  background: rgba(17,17,17,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.hero-stats-inner {
+  max-width: 1280px; margin: 0 auto; padding: 0 40px;
+  display: flex; align-items: stretch;
+}
+.hero-stat {
+  flex: 1; padding: 16px 0; text-align: center; position: relative;
+}
+.hero-stat + .hero-stat::before {
+  content: ''; position: absolute; left: 0; top: 25%; height: 50%;
+  width: 1px; background: rgba(255,255,255,0.06);
+}
+.hero-stat-number {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.8rem; font-weight: 700;
+  color: white; line-height: 1;
+}
+.hero-stat-label {
+  font-size: 0.58rem; color: rgba(255,255,255,0.25); text-transform: uppercase;
+  letter-spacing: 3px; margin-top: 4px; font-weight: 600;
+}
+
+/* Animated entrance */
+@keyframes heroFadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes heroFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heroSlideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+.hero-left { animation: heroFadeUp 0.9s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+.hero-right { animation: heroSlideIn 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s both; }
+.hero-stats-strip { animation: heroFadeIn 0.6s ease-out 0.9s both; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 15px 36px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.82rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 2.5px;
+  border: none; border-radius: 0; cursor: pointer; text-decoration: none; transition: all 0.3s;
+  position: relative;
+}
+.btn-red { background: var(--red); color: white; }
+.btn-red:hover { background: var(--red-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(196,30,58,0.4); }
+.btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.2); }
+.btn-outline:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+
+/* ===== STANDINGS TABLE ===== */
+.standings-table {
+  width: 100%; border-collapse: collapse; background: white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); font-size: 0.88rem;
+}
+.standings-table th {
+  background: var(--black); color: white; padding: 12px 14px;
+  font-weight: 600; text-transform: uppercase; font-size: 0.72rem;
+  letter-spacing: 1px; text-align: center;
+}
+.standings-table th:nth-child(2) { text-align: left; }
+.standings-table td {
+  padding: 11px 14px; text-align: center;
+  border-bottom: 1px solid #eee;
+}
+.standings-table td:nth-child(2) { text-align: left; font-weight: 500; }
+.standings-table tr:hover { background: #fafafa; }
+.standings-table tr.own-club { background: rgba(196,30,58,0.06); font-weight: 700; }
+.standings-table tr.own-club td:nth-child(2) { color: var(--red); }
+.standings-table td.pts { font-weight: 700; font-size: 1rem; }
+
+/* TICKER ZONE */
+.hero-bottom-zone { background: var(--black); }
+
+/* ===== CONTAINER / LAYOUT ===== */
+.container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.main-layout { display: flex; gap: 30px; padding: 30px 0; }
+.content-area { flex: 1; min-width: 0; }
+.sidebar { width: var(--sidebar-w); flex-shrink: 0; }
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 28px;
+  padding-bottom: 16px; border-bottom: none; position: relative;
+}
+.section-header::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 40px; height: 3px; background: var(--red);
+}
+.section-header h2 { font-size: 1.3rem; color: var(--black); letter-spacing: 2px; }
+.section-header .see-all {
+  margin-left: auto; font-size: 0.72rem; color: var(--red);
+  text-decoration: none; font-weight: 600; cursor: pointer;
+  letter-spacing: 1px; transition: 0.2s; text-transform: uppercase;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.section-header .see-all:hover { opacity: 0.7; }
+
+/* ===== NEWS CARDS ===== */
+.news-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 44px; }
+.news-card {
+  background: white; border-radius: 0; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: all 0.35s; cursor: pointer;
+  border: none; position: relative;
+}
+.news-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 3px;
+  background: var(--red); transition: width 0.35s;
+}
+.news-card:hover::after { width: 100%; }
+.news-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+.news-card.featured { grid-column: span 2; display: grid; grid-template-columns: 1.3fr 1fr; }
+.news-card.featured .news-img { height: 100%; min-height: 280px; }
+.news-img {
+  height: 190px; background-size: cover; background-position: center; position: relative;
+  overflow: hidden;
+}
+.news-img::before {
+  content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.15));
+  transition: opacity 0.3s;
+}
+.news-img .tag {
+  position: absolute; top: 14px; left: 14px; background: var(--red); color: white;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.62rem; font-weight: 600;
+  padding: 4px 14px; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.news-body { padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; }
+.news-date { font-size: 0.68rem; color: var(--gray); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.news-body h3 { font-size: 1rem; color: var(--black); margin-bottom: 8px; line-height: 1.4; }
+.news-body p { font-size: 0.84rem; color: #777; line-height: 1.6; }
+.read-more {
+  font-size: 0.72rem; color: var(--red); font-weight: 600; margin-top: 12px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase;
+  transition: 0.25s; display: inline-flex; align-items: center; gap: 6px;
+}
+.read-more::after { content: '\2192'; transition: transform 0.25s; }
+.news-card:hover .read-more::after { transform: translateX(4px); }
+
+/* ===== MATCHES ===== */
+.matches-section { margin-bottom: 44px; }
+.match-card {
+  background: white; border-radius: 0; padding: 18px 22px; margin-bottom: 8px;
+  display: flex; align-items: center; transition: all 0.25s; cursor: pointer;
+  border: none; border-left: 3px solid transparent;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.match-card:hover { border-left-color: var(--red); transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.match-date-col { text-align: center; min-width: 64px; padding-right: 16px; border-right: 2px solid var(--light-gray); margin-right: 16px; }
+.match-day { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--red); line-height: 1; }
+.match-month { font-size: 0.68rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+.match-info { flex: 1; }
+.match-league { font-size: 0.68rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.match-teams { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--black); }
+.match-teams .vs { color: var(--red); margin: 0 8px; font-weight: 500; }
+.match-meta { font-size: 0.75rem; color: var(--gray); margin-top: 4px; }
+.match-score {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.4rem; font-weight: 700;
+  min-width: 76px; text-align: center; padding: 6px 14px;
+}
+.score-win { background: #e8f5e9; color: #2e7d32; }
+.score-loss { background: #fbe9e7; color: #c62828; }
+.score-draw { background: #fff3e0; color: #e65100; }
+.score-upcoming { background: var(--light-gray); color: var(--gray); font-size: 0.82rem; font-weight: 500; }
+
+/* ===== TEAMS ===== */
+.teams-section { margin-bottom: 40px; }
+.teams-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.team-card {
+  background: white; border-radius: 10px; overflow: hidden; text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: transform 0.25s, box-shadow 0.25s; cursor: pointer;
+}
+.team-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+.team-card-img { height: 120px; background-size: cover; background-position: center top; position: relative; }
+.team-card-img::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: linear-gradient(transparent, rgba(0,0,0,0.3)); }
+.team-card-body { padding: 12px; }
+.team-card-body h4 { font-size: 0.85rem; color: var(--black); margin-bottom: 4px; }
+.team-card-body span { font-size: 0.72rem; color: var(--gray); }
+.team-card { cursor: pointer; }
+
+/* Team detail overlay */
+.team-detail-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+}
+.team-detail-overlay.open { display: flex; }
+.team-detail-box {
+  background: #fff; border-radius: 14px; max-width: 700px; width: 92%;
+  max-height: 85vh; overflow-y: auto; position: relative;
+}
+.team-detail-header {
+  height: 160px; background-size: cover; background-position: center top;
+  border-radius: 14px 14px 0 0; position: relative;
+}
+.team-detail-header::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(transparent 40%, rgba(0,0,0,0.7));
+  border-radius: 14px 14px 0 0;
+}
+.team-detail-header h2 {
+  position: absolute; bottom: 14px; left: 20px; color: #fff;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.5rem; z-index: 1;
+}
+.team-detail-header .close-btn {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.5);
+  color: #fff; border: none; font-size: 1.1rem; cursor: pointer; line-height: 32px;
+  text-align: center;
+}
+.team-detail-header .close-btn:hover { background: rgba(196,30,58,0.8); }
+.team-detail-info { padding: 16px 20px; font-size: 0.82rem; color: var(--gray); border-bottom: 1px solid #eee; }
+.roster-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px; padding: 20px;
+}
+.player-card { text-align: center; }
+.player-card-photo {
+  width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+  margin: 0 auto 8px; display: block; border: 3px solid #eee;
+}
+.player-card-placeholder {
+  width: 80px; height: 80px; border-radius: 50%; background: #f0f0f0;
+  margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+  color: #bbb; font-size: 1.5rem; font-weight: 700; border: 3px solid #eee;
+}
+.player-card-name { font-size: 0.8rem; font-weight: 600; color: var(--black); }
+.player-card-meta { font-size: 0.7rem; color: var(--gray); margin-top: 2px; }
+.player-card-number {
+  display: inline-block; background: var(--red); color: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.72rem; padding: 1px 7px; border-radius: 10px; margin-top: 4px;
+}
+.roster-empty { padding: 30px 20px; text-align: center; color: var(--gray); font-size: 0.85rem; }
+
+/* ===== GALLERY ===== */
+.gallery-section { margin-bottom: 40px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.gallery-item { border-radius: 8px; overflow: hidden; aspect-ratio: 4/3; cursor: pointer; position: relative; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.gallery-item:hover img { transform: scale(1.08); }
+.gallery-item::after {
+  content: '+'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0); font-size: 2rem; color: white;
+  font-weight: 700; transition: 0.3s; opacity: 0;
+  width: 44px; height: 44px; background: rgba(196,30,58,0.8);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.gallery-item:hover::after { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+/* ===== RESERVATION ===== */
+.reservation-section { margin-bottom: 40px; }
+.res-courts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.court-card {
+  background: white; border-radius: 10px; padding: 20px; text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
+  border: 2px solid transparent; transition: all 0.25s;
+}
+.court-card:hover, .court-card.active { border-color: var(--red); box-shadow: 0 6px 20px rgba(196,30,58,0.15); }
+.court-icon {
+  width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 50%;
+  background: rgba(196,30,58,0.08); display: flex; align-items: center; justify-content: center;
+}
+.court-icon svg { width: 24px; height: 24px; fill: var(--red); }
+.court-card h4 { font-size: 0.95rem; color: var(--black); margin-bottom: 4px; }
+.court-price { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--red); }
+.court-price small { font-size: 0.7rem; color: var(--gray); font-weight: 400; }
+
+.calendar-container {
+  background: white; border-radius: 10px; padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px;
+}
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.cal-header h3 { font-size: 1.1rem; }
+.cal-nav {
+  background: none; border: 1px solid #ddd; width: 32px; height: 32px;
+  border-radius: 6px; cursor: pointer; font-size: 1rem; display: flex;
+  align-items: center; justify-content: center; transition: 0.2s;
+}
+.cal-nav:hover { background: var(--red); color: white; border-color: var(--red); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-day-name { font-size: 0.7rem; font-weight: 700; color: var(--gray); text-transform: uppercase; padding: 6px; }
+.cal-day { padding: 8px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+.cal-day:hover { background: var(--light-gray); }
+.cal-day.today { background: var(--red); color: white; font-weight: 700; }
+.cal-day.selected { background: var(--black); color: white; font-weight: 700; }
+.cal-day.other-month { color: #ccc; }
+.cal-day.fully-booked { background: #f0f0f0; color: #bbb; cursor: not-allowed; position: relative; }
+.cal-day.fully-booked::after {
+  content: 'plno'; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+  font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--red); font-weight: 700;
+}
+.cal-day.fully-booked:hover { background: #f0f0f0; }
+.cal-day.past-day { color: #ccc; cursor: not-allowed; }
+.cal-day.past-day:hover { background: transparent; }
+
+.time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+.time-slot {
+  background: white; border: 2px solid #e0e0e0; border-radius: 8px;
+  padding: 10px; text-align: center; cursor: pointer; transition: 0.2s;
+}
+.time-slot:hover:not(.booked) { border-color: var(--red); background: rgba(196,30,58,0.05); }
+.time-slot.booked { background: #f5f5f5; color: #bbb; cursor: not-allowed; text-decoration: line-through; }
+.time-slot.selected { background: var(--red); color: white; border-color: var(--red); }
+.time-slot .time { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.95rem; font-weight: 600; }
+.time-slot .status { font-size: 0.7rem; margin-top: 2px; }
+
+.booking-form {
+  background: white; border-radius: 10px; padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: none;
+}
+.booking-form.visible { display: block; }
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.form-group { flex: 1; }
+.form-group label {
+  display: block; font-size: 0.78rem; font-weight: 600; color: #555;
+  margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0;
+  border-radius: 8px; font-size: 0.9rem; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; transition: 0.2s;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--red); }
+
+/* ===== SIDEBAR ===== */
+.sidebar-widget {
+  background: white; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.04); margin-bottom: 16px;
+}
+.widget-header {
+  background: var(--dark); color: white; padding: 13px 18px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.82rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  position: relative; overflow: hidden;
+}
+.widget-header::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--red);
+}
+.widget-body { padding: 16px 18px; }
+
+.next-match-widget .teams-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; text-align: center; margin-bottom: 12px;
+}
+.next-match-widget .team-name { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.9rem; font-weight: 600; max-width: 100px; }
+.next-match-widget .vs-badge {
+  background: var(--red); color: white; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; font-size: 0.8rem;
+}
+.next-match-widget .match-detail {
+  text-align: center; font-size: 0.78rem; color: var(--gray);
+  border-top: 1px solid #eee; padding-top: 10px;
+}
+.next-match-widget .match-detail strong { color: var(--black); }
+
+/* ===== FULL LEAGUE TABLE (content area) ===== */
+.league-full { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.league-full th { background: var(--dark); color: white; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 8px; text-align: center; }
+.league-full th:first-child, .league-full th:nth-child(2) { text-align: left; }
+.league-full td { font-size: 0.85rem; padding: 10px 8px; border-bottom: 1px solid #f0f0f0; text-align: center; }
+.league-full td:first-child { text-align: center; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 600; color: var(--gray); width: 40px; }
+.league-full td:nth-child(2) { text-align: left; font-weight: 600; }
+.league-full tr.hl { background: rgba(196,30,58,0.06); }
+.league-full tr.hl td:nth-child(2) { color: var(--red); font-weight: 700; }
+.league-full tr:hover { background: rgba(0,0,0,0.02); }
+
+/* ===== MATCH DETAIL MODAL ===== */
+.match-detail-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; }
+.match-detail-modal.visible { display: flex; }
+.match-detail-box { background: white; border-radius: 14px; max-width: 520px; width: 90%; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.match-detail-top { background: var(--dark); padding: 24px; text-align: center; color: white; }
+.match-detail-league { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 2px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin-bottom: 20px; }
+.match-detail-teams { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.match-detail-team { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1; }
+.match-detail-team img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,0.1); padding: 4px; }
+.match-detail-team .tname { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: 1px; }
+.match-detail-vs { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--red); background: rgba(196,30,58,0.15); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.match-detail-result { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--red); margin-top: 12px; }
+.match-detail-info { padding: 24px; }
+.match-detail-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+.match-detail-row:last-child { border-bottom: none; }
+.match-detail-row svg { width: 18px; height: 18px; fill: var(--red); flex-shrink: 0; }
+.match-detail-row .label { color: var(--gray); font-size: 0.78rem; min-width: 80px; }
+.match-detail-row .value { font-weight: 600; }
+.match-detail-row a { color: var(--red); text-decoration: none; font-weight: 600; }
+.match-detail-row a:hover { text-decoration: underline; }
+.match-detail-close { text-align: center; padding: 0 24px 20px; }
+.match-detail-close button { background: var(--dark); color: white; border: none; padding: 10px 30px; border-radius: 6px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
+.match-detail-close button:hover { background: var(--red); }
+
+/* ===== ARTICLE READ MORE ===== */
+.news-body .read-more { display: inline-block; margin-top: 8px; font-size: 0.82rem; color: var(--red); font-weight: 600; text-decoration: none; cursor: pointer; }
+.news-body .read-more:hover { text-decoration: underline; }
+
+/* ===== ARTICLE DETAIL VIEW ===== */
+/* In-page article detail */
+.article-back-row { margin-bottom: 16px; }
+.article-back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.82rem; font-weight: 600;
+  color: var(--red); text-decoration: none; text-transform: uppercase;
+  letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
+}
+.article-back-link:hover { opacity: 0.7; }
+.article-hero-block {
+  position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+  margin-bottom: 20px; aspect-ratio: 16/7;
+}
+.article-hero-block img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;
+}
+.article-hero-block .article-hero-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 28px 30px;
+  background: linear-gradient(transparent 30%, rgba(0,0,0,0.75));
+}
+.article-hero-tag {
+  display: inline-block; background: var(--red); color: white; width: fit-content;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 0.68rem; font-weight: 600;
+  padding: 3px 14px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.article-hero-block h1 {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.8rem; color: #fff;
+  line-height: 1.15; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+}
+.article-meta-row {
+  display: flex; align-items: center; gap: 10px; padding-bottom: 16px;
+  margin-bottom: 20px; border-bottom: 1px solid #eee;
+  font-size: 0.78rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px;
+}
+.article-meta-sep { color: #ddd; }
+.article-body-text {
+  font-size: 0.95rem; color: #333; line-height: 1.9; white-space: pre-line;
+  margin-bottom: 30px;
+}
+.article-back-bottom { padding-top: 20px; border-top: 1px solid #eee; }
+
+/* ===== LIGHTBOX ===== */
+.lightbox-overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center;
+  cursor: pointer;
+}
+.lightbox-overlay.visible { display: flex; }
+.lightbox-overlay img {
+  max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+.lightbox-title {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  color: white; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.1rem;
+  font-weight: 600; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+
+.league-table { width: 100%; border-collapse: collapse; }
+.league-table th {
+  font-size: 0.68rem; text-transform: uppercase; color: var(--gray);
+  padding: 6px 4px; border-bottom: 2px solid #eee; text-align: center;
+}
+.league-table th:first-child, .league-table td:first-child { text-align: left; }
+.league-table td { font-size: 0.8rem; padding: 7px 4px; border-bottom: 1px solid #f0f0f0; text-align: center; }
+.league-table tr.highlight { background: rgba(196,30,58,0.06); font-weight: 700; }
+.league-table .pos { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 600; margin-right: 4px; color: var(--gray); }
+.league-table .team-n { font-weight: 600; color: var(--black); }
+.league-table tr.highlight .team-n { color: var(--red); }
+
+.partners-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.partner-logo {
+  background: #f9f9f9; border-radius: 8px; padding: 12px;
+  display: flex; align-items: center; justify-content: center; height: 70px;
+  filter: grayscale(100%); opacity: 0.6; transition: all 0.3s; cursor: pointer;
+}
+.partner-logo:hover { filter: grayscale(0%); opacity: 1; }
+.partner-text {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; font-size: 0.7rem;
+  color: #333; text-align: center; line-height: 1.4; letter-spacing: 0.5px;
+}
+.gen-partner { text-align: center; padding: 16px; }
+.gen-partner .label {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--gold); font-weight: 700;
+}
+
+.res-cta {
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  color: white; padding: 24px 18px; text-align: center;
+}
+.res-cta h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.res-cta p { font-size: 0.82rem; opacity: 0.9; margin-bottom: 14px; }
+.res-cta .btn { background: white; color: var(--red); font-size: 0.85rem; padding: 10px 24px; }
+.res-cta .btn:hover { background: var(--black); color: white; }
+
+/* ===== CONTACT ===== */
+.contact-section { margin-bottom: 40px; }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.contact-info-card { background: white; border-radius: 10px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.contact-info-card h3 { font-size: 1.1rem; color: var(--black); margin-bottom: 16px; }
+.contact-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.contact-icon {
+  width: 40px; height: 40px; background: rgba(196,30,58,0.1); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.contact-icon svg { width: 18px; height: 18px; fill: var(--red); }
+.contact-row .label { font-size: 0.72rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+.contact-row .value { font-size: 0.92rem; color: var(--black); font-weight: 500; }
+.contact-row a { color: var(--red); text-decoration: none; }
+.contact-row a:hover { text-decoration: underline; }
+.map-container { border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.map-container iframe { width: 100%; height: 100%; min-height: 300px; border: none; }
+
+/* ===== FOOTER ===== */
+.footer { background: var(--black); color: rgba(255,255,255,0.45); }
+.footer-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 30px; padding: 50px 0 40px; }
+.footer-brand p { font-size: 0.82rem; line-height: 1.7; margin-top: 12px; color: rgba(255,255,255,0.35); }
+.footer h4 {
+  color: white; font-size: 0.78rem; margin-bottom: 16px; letter-spacing: 2px;
+  position: relative; padding-bottom: 10px;
+}
+.footer h4::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 20px; height: 2px; background: var(--red); border-radius: 1px;
+}
+.footer ul { list-style: none; }
+.footer ul li { margin-bottom: 8px; }
+.footer ul a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.8rem; transition: 0.2s; }
+.footer ul a:hover { color: var(--red); }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.06); padding: 18px 0;
+  text-align: center; font-size: 0.72rem; color: rgba(255,255,255,0.25);
+}
+
+/* ===== MOBILE NAV ===== */
+.mobile-nav {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.95); z-index: 9999;
+  flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  color: white; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 1.4rem;
+  text-decoration: none; padding: 10px 30px; letter-spacing: 2px; transition: 0.2s;
+}
+.mobile-nav a:hover { color: var(--red); }
+.mobile-nav .close-btn {
+  position: absolute; top: 20px; right: 20px; color: white; font-size: 2rem;
+  cursor: pointer; background: none; border: none; line-height: 1;
+}
+
+.page-section { display: none; }
+.page-section.active { display: block; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6); z-index: 5000; align-items: center; justify-content: center;
+}
+.modal-overlay.visible { display: flex; }
+.modal {
+  background: white; border-radius: 14px; padding: 32px; max-width: 440px; width: 90%;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+.modal p { font-size: 0.88rem; color: #666; margin-bottom: 20px; }
+.payment-options { display: flex; flex-direction: column; gap: 10px; }
+.payment-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px;
+  background: white; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: 0.2s;
+}
+.payment-btn:hover { border-color: var(--red); background: rgba(196,30,58,0.04); }
+.payment-btn svg { width: 20px; height: 20px; }
+.modal .cancel-link {
+  display: inline-block; margin-top: 14px; font-size: 0.82rem;
+  color: var(--gray); cursor: pointer; text-decoration: underline;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px) {
+  .main-layout { flex-direction: column; }
+  .sidebar { width: 100%; }
+  .teams-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-main { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: 4.5rem; }
+  .hero-watermark { width: 300px; height: 300px; right: 2%; }
+  .hero-next-match { min-width: 280px; }
+}
+@media(max-width:768px) {
+  nav { display: none; }
+  .hamburger { display: flex; }
+  .hero { height: auto; min-height: auto; max-height: none; }
+  .hero-inner { flex-direction: column; padding: 0 20px; }
+  .hero-left { max-width: 100%; padding: 40px 0 30px; }
+  .hero h1 { font-size: 3.8rem; }
+  .hero h1 .hero-sub { font-size: 0.85rem; letter-spacing: 5px; }
+  .hero-desc { font-size: 0.88rem; margin-bottom: 28px; }
+  .hero-right { width: 100%; margin-left: 0; padding-bottom: 80px; }
+  .hero-next-match { min-width: 0; width: 100%; }
+  .hero-watermark { display: none; }
+  .hero-stripe { width: 60%; right: -15%; opacity: 0.05; }
+  .hero-stats-inner { flex-wrap: wrap; padding: 0 16px; }
+  .hero-stat { flex: 1 1 50%; padding: 14px 0; }
+  .hero-stat + .hero-stat::before { display: none; }
+  .hero-stat-number { font-size: 1.6rem; }
+  .hero-stat-label { font-size: 0.52rem; letter-spacing: 2px; }
+  .news-grid { grid-template-columns: 1fr; }
+  .news-card.featured { grid-column: span 1; display: block; }
+  .news-card.featured .news-img { min-height: 200px; }
+  .res-courts { grid-template-columns: 1fr; }
+  .time-slots { grid-template-columns: repeat(3, 1fr); }
+  .contact-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-main { grid-template-columns: 1fr; }
+  .form-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- SVG ICON DEFS -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.58 1 1 0 01-.25 1.01l-2.2 2.2z"/></symbol>
+  <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></symbol>
+  <symbol id="ic-stadium" viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7l-8 4-8-4v-7l8-4.32z"/></symbol>
+  <symbol id="ic-calendar" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H5V8h14v11z"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></symbol>
+  <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="ic-handshake" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1a2 2 0 002 2v1.93zm6.9-2.54A1.99 1.99 0 0016 16h-1v-3a1 1 0 00-1-1H8v-2h2a1 1 0 001-1V7h2a2 2 0 002-2v-.41A7.96 7.96 0 0120 12c0 2.08-.8 3.97-2.1 5.39z"/></symbol>
+  <symbol id="ic-link" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 013.1-3.1h4V7H7a5 5 0 000 10h4v-1.9H7A3.1 3.1 0 013.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 010 6.2h-4V17h4a5 5 0 000-10z"/></symbol>
+  <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2h-3.17L15 2H9zm3 15a5 5 0 110-10 5 5 0 010 10z"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5a3 3 0 00-3 3c0 1.66 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5a3 3 0 00-3 3c0 1.66 1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05A4.36 4.36 0 0118 16.5V19h4v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+  <symbol id="ic-article" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></symbol>
+  <symbol id="ic-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2a14.5 14.5 0 000 20M12 2a14.5 14.5 0 010 20M2 12h20" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="ic-tennis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 2C9 6 9 18 6 22M18 2c-3 4-3 16 0 20" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="ic-volleyball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+  <symbol id="ic-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3V2z"/></symbol>
+  <symbol id="ic-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5"/></symbol>
+  <symbol id="ic-youtube" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2A29 29 0 0023 12a29 29 0 00-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></symbol>
+  <symbol id="ic-credit-card" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></symbol>
+  <symbol id="ic-chevron-left" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+  <symbol id="ic-chevron-right" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="ic-map-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5z"/></symbol>
+</svg>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="container">
+    <div>
+      <svg class="icon" style="fill:#ccc"><use href="#ic-phone"/></svg> +420 475 620 392
+      &nbsp;|&nbsp;
+      <svg class="icon" style="fill:#ccc"><use href="#ic-mail"/></svg> msk.trmice@gmail.com
+    </div>
+    <div class="socials">
+      <a href="#" title="Facebook"><svg><use href="#ic-facebook"/></svg></a>
+      <a href="#" title="Instagram"><svg><use href="#ic-instagram"/></svg></a>
+      <a href="#" title="YouTube"><svg><use href="#ic-youtube"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="container">
+    <a class="logo-area" href="#" onclick="go('home');return false;">
+      <img src="https://www.sportmap.cz/sport/fotbal/sport-klub/msk-trmice-id.png" alt="MSK Trmice" class="logo-img">
+      <div class="logo-text">
+        <span class="name">MSK TRMICE</span>
+        <span class="sub">Městský sportovní klub</span>
+      </div>
+    </a>
+    <nav id="mainNav">
+      <a onclick="go('home')" class="active" data-page="home">Úvod</a>
+      <a onclick="go('matches')" data-page="matches">Zápasy</a>
+      <div class="nav-dropdown">
+        <a onclick="go('teams')" data-page="teams">Týmy</a>
+        <div class="dropdown-menu">
+          <a onclick="go('teams')">Muži A</a>
+          <a onclick="go('teams')">Muži B</a>
+          <a onclick="go('teams')">Dorost U19</a>
+          <a onclick="go('teams')">Žáci U15</a>
+          <a onclick="go('teams')">Žáci U13</a>
+          <a onclick="go('teams')">Přípravka U11</a>
+          <a onclick="go('teams')">Přípravka U9</a>
+          <a onclick="go('teams')">Přípravka U7</a>
+        </div>
+      </div>
+      <a onclick="go('standings')" data-page="standings">Tabulky</a>
+      <a onclick="go('news')" data-page="news">Články</a>
+      <a onclick="go('gallery')" data-page="gallery">Galerie</a>
+      <a onclick="go('reservation')" data-page="reservation">Rezervace</a>
+      <a onclick="go('contact')" data-page="contact">Kontakt</a>
+    </nav>
+    <div class="hamburger" onclick="toggleMobileNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="close-btn" onclick="toggleMobileNav()">&times;</button>
+  <a onclick="go('home');toggleMobileNav()">Úvod</a>
+  <a onclick="go('matches');toggleMobileNav()">Zápasy</a>
+  <a onclick="go('teams');toggleMobileNav()">Týmy</a>
+  <a onclick="go('standings');toggleMobileNav()">Tabulky</a>
+  <a onclick="go('news');toggleMobileNav()">Články</a>
+  <a onclick="go('gallery');toggleMobileNav()">Galerie</a>
+  <a onclick="go('reservation');toggleMobileNav()">Rezervace</a>
+  <a onclick="go('contact');toggleMobileNav()">Kontakt</a>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-bg"></div>
+  <div class="hero-stripe"></div>
+  <div class="hero-watermark"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-season">
+        <span class="season-dot"></span>
+        <span class="season-text">Sezona 2025/2026</span>
+      </div>
+      <h1><span class="hero-sub">Městský sportovní klub</span>TRMICE</h1>
+      <p class="hero-desc">Fotbal, tradice a komunita od roku 1920. Více než 180 hráčů v 8 kategoriích.</p>
+      <div class="hero-buttons">
+        <a class="btn btn-red" onclick="go('matches')">Rozpis zápasů</a>
+        <a class="btn btn-outline" onclick="go('reservation')">Rezervovat kurt</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-next-match">
+        <div class="hero-next-match-top">
+          <span class="hero-next-match-pulse"></span>
+          <span class="hero-next-match-label">Nejbližší zápas</span>
+        </div>
+        <div class="hero-next-match-body">
+          <div class="hero-match-teams">
+            MSK Trmice
+            <span class="hero-match-vs">vs</span>
+            FK Řetěnice
+          </div>
+          <div class="hero-match-info">
+            <span><svg viewBox="0 0 24 24"><use href="#ic-calendar"/></svg> Sobota 12. dubna 2026</span>
+            <span><svg viewBox="0 0 24 24"><use href="#ic-clock"/></svg> 16:00</span>
+            <span><svg viewBox="0 0 24 24"><use href="#ic-stadium"/></svg> Stadion Trmice</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats-strip">
+    <div class="hero-stats-inner">
+      <div class="hero-stat"><div class="hero-stat-number">106</div><div class="hero-stat-label">Let tradice</div></div>
+      <div class="hero-stat"><div class="hero-stat-number">8</div><div class="hero-stat-label">Kategorií</div></div>
+      <div class="hero-stat"><div class="hero-stat-number">180+</div><div class="hero-stat-label">Hráčů</div></div>
+      <div class="hero-stat"><div class="hero-stat-number">3</div><div class="hero-stat-label">Sportoviště</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="hero-bottom-zone" id="heroBottomZone">
+  <div class="ticker" id="tickerBar">
+    <div class="ticker-track" id="tickerTrack">
+      <span>So 12.4. 16:00 — MSK Trmice vs FK Řetěnice (Stadion Trmice)</span>
+      <span>So 19.4. 10:15 — SK Dobětice vs MSK Trmice (Hřiště SK Dobětice)</span>
+      <span>So 26.4. 16:00 — MSK Trmice vs FK Hostovice (Stadion Trmice)</span>
+      <span>Poslední výsledek: MSK Trmice 3:1 FK Mojžíř</span>
+      <span>Rezervujte si kurt online — Beach, Tenis, Víceúčelový</span>
+      <span>So 12.4. 16:00 — MSK Trmice vs FK Řetěnice (Stadion Trmice)</span>
+      <span>So 19.4. 10:15 — SK Dobětice vs MSK Trmice (Hřiště SK Dobětice)</span>
+      <span>So 26.4. 16:00 — MSK Trmice vs FK Hostovice (Stadion Trmice)</span>
+      <span>Poslední výsledek: MSK Trmice 3:1 FK Mojžíř</span>
+      <span>Rezervujte si kurt online — Beach, Tenis, Víceúčelový</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="container">
+  <div class="main-layout">
+    <div class="content-area">
+
+      <!-- HOME -->
+      <div class="page-section active" id="page-home">
+        <div class="section-header">
+          <h2>Aktuality</h2>
+          <a class="see-all" onclick="go('news')">Všechny články &rarr;</a>
+        </div>
+        <div class="news-grid" id="homeNewsGrid">
+          <div class="news-card featured" onclick="openArticle('Domácí výhra! MSK Trmice porazili FK Mojžíř 3:1','Výsledek','6. dubna 2026','https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=800&q=80','Skvělý výkon celého mužstva přinesl důležité tři body v boji o čelo tabulky. Dvěma góly se blýskl kapitán Petr Dvořák, třetí přidal střídající Tomáš Novák.\n\nTým předvedl skvělou kombinační hru a soupeře nepustil do výraznějších šancí. Trmice tak upevňují druhou pozici v tabulce I.A třídy a nadále útočí na postupové příčky.')">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=800&q=80')"><div class="tag">Výsledek</div></div>
+            <div class="news-body">
+              <div class="news-date">6. dubna 2026</div>
+              <h3>Domácí výhra! MSK Trmice porazili FK Mojžíř 3:1</h3>
+              <p>Skvělý výkon celého mužstva přinesl důležité tři body v boji o čelo tabulky.</p>
+              <span class="read-more">Číst více &rarr;</span>
+            </div>
+          </div>
+          <div class="news-card" onclick="openArticle('Přípravka U11 ovládla turnaj v Děčíně','Mládež','3. dubna 2026','https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=600&q=80','Naši nejmladší fotbalisté předvedli skvělou hru a zaslouženě si odvezli pohár za první místo.\n\nVe finále porazili domácí Děčín 2:0 góly Matěje Nováka a Filipa Černého. Celý turnaj odehráli bez porážky a ukázali, že budoucnost MSK Trmice je v dobrých rukou.')">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=600&q=80')"><div class="tag">Mládež</div></div>
+            <div class="news-body">
+              <div class="news-date">3. dubna 2026</div>
+              <h3>Přípravka U11 ovládla turnaj v Děčíně</h3>
+              <p>Naši nejmladší fotbalisté předvedli skvělou hru a zaslouženě si odvezli pohár.</p>
+              <span class="read-more">Číst více &rarr;</span>
+            </div>
+          </div>
+          <div class="news-card" onclick="openArticle('Tomáš Novák posiluje A-mužstvo','Přestup','1. dubna 2026','https://images.unsplash.com/photo-1551958219-acbc608c6377?w=600&q=80','Z FK Ústí nad Labem přichází na hostování talentovaný záložník, který rozšíří naše útočné možnosti.\n\nTomáš má za sebou mládežnické reprezentace a je jedním z nejtalentovanějších hráčů v kraji. V minulé sezóně zaznamenal 8 gólů a 12 asistencí.')">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1551958219-acbc608c6377?w=600&q=80')"><div class="tag">Přestup</div></div>
+            <div class="news-body">
+              <div class="news-date">1. dubna 2026</div>
+              <h3>Tomáš Novák posiluje A-mužstvo</h3>
+              <p>Z FK Ústí nad Labem přichází na hostování talentovaný záložník.</p>
+              <span class="read-more">Číst více &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>Nejbližší zápasy</h2>
+          <a class="see-all" onclick="go('matches')">Kompletní rozpis &rarr;</a>
+        </div>
+        <div class="matches-section" id="homeMatchesList">
+          <div class="match-card" onclick="showMatchDetail('MSK Trmice','FK Řetěnice','I.A třída — 23. kolo','So 12.4.2026','16:00','Stadion Trmice','','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">12</div><div class="match-month">Dub</div></div>
+            <div class="match-info">
+              <div class="match-league">I.A třída — 23. kolo</div>
+              <div class="match-teams">MSK Trmice <span class="vs">vs</span> FK Řetěnice</div>
+              <div class="match-meta">16:00 | Stadion Trmice</div>
+            </div>
+            <div class="match-score score-upcoming">16:00</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('SK Dobětice','MSK Trmice','I.A třída — 24. kolo','So 19.4.2026','10:15','Hřiště SK Dobětice','','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">19</div><div class="match-month">Dub</div></div>
+            <div class="match-info">
+              <div class="match-league">I.A třída — 24. kolo</div>
+              <div class="match-teams">SK Dobětice <span class="vs">vs</span> MSK Trmice</div>
+              <div class="match-meta">10:15 | Hřiště SK Dobětice</div>
+            </div>
+            <div class="match-score score-upcoming">10:15</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATCHES -->
+      <div class="page-section" id="page-matches">
+        <div class="section-header"><h2>Zápasy a výsledky</h2></div>
+        <div class="matches-section" id="fullMatchesList">
+          <h3 style="font-size:1rem;color:var(--gray);margin-bottom:14px;letter-spacing:1px;">VÝSLEDKY</h3>
+          <div class="match-card" onclick="showMatchDetail('MSK Trmice','FK Mojžíř','I.A třída — 22. kolo','Ne 6.4.2026','16:00','Stadion Trmice','3 : 1','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">6</div><div class="match-month">Dub</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 22. kolo</div><div class="match-teams">MSK Trmice <span class="vs">vs</span> FK Mojžíř</div><div class="match-meta">Stadion Trmice</div></div>
+            <div class="match-score score-win">3 : 1</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('FK Neštěmice','MSK Trmice','I.A třída — 21. kolo','Ne 30.3.2026','10:15','Hřiště Neštěmice','1 : 3','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">30</div><div class="match-month">Bře</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 21. kolo</div><div class="match-teams">FK Neštěmice <span class="vs">vs</span> MSK Trmice</div><div class="match-meta">Hřiště Neštěmice</div></div>
+            <div class="match-score score-win">1 : 3</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('MSK Trmice','SK Chlumec','I.A třída — 20. kolo','Ne 23.3.2026','16:00','Stadion Trmice','2 : 2','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">23</div><div class="match-month">Bře</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 20. kolo</div><div class="match-teams">MSK Trmice <span class="vs">vs</span> SK Chlumec</div><div class="match-meta">Stadion Trmice</div></div>
+            <div class="match-score score-draw">2 : 2</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('TJ Svádov','MSK Trmice','I.A třída — 19. kolo','Ne 16.3.2026','10:15','Hřiště Svádov','2 : 0','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">16</div><div class="match-month">Bře</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 19. kolo</div><div class="match-teams">TJ Svádov <span class="vs">vs</span> MSK Trmice</div><div class="match-meta">Hřiště Svádov</div></div>
+            <div class="match-score score-loss">2 : 0</div>
+          </div>
+          <h3 style="font-size:1rem;color:var(--gray);margin:24px 0 14px;letter-spacing:1px;">NADCHÁZEJÍCÍ</h3>
+          <div class="match-card" onclick="showMatchDetail('MSK Trmice','FK Řetěnice','I.A třída — 23. kolo','So 12.4.2026','16:00','Stadion Trmice','','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">12</div><div class="match-month">Dub</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 23. kolo</div><div class="match-teams">MSK Trmice <span class="vs">vs</span> FK Řetěnice</div><div class="match-meta">16:00 | Stadion Trmice</div></div>
+            <div class="match-score score-upcoming">So 16:00</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('SK Dobětice','MSK Trmice','I.A třída — 24. kolo','So 19.4.2026','10:15','Hřiště SK Dobětice','','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">19</div><div class="match-month">Dub</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 24. kolo</div><div class="match-teams">SK Dobětice <span class="vs">vs</span> MSK Trmice</div><div class="match-meta">10:15 | Hřiště SK Dobětice</div></div>
+            <div class="match-score score-upcoming">So 10:15</div>
+          </div>
+          <div class="match-card" onclick="showMatchDetail('MSK Trmice','FK Hostovice','I.A třída — 25. kolo','So 26.4.2026','16:00','Stadion Trmice','','')" style="cursor:pointer">
+            <div class="match-date-col"><div class="match-day">26</div><div class="match-month">Dub</div></div>
+            <div class="match-info"><div class="match-league">I.A třída — 25. kolo</div><div class="match-teams">MSK Trmice <span class="vs">vs</span> FK Hostovice</div><div class="match-meta">16:00 | Stadion Trmice</div></div>
+            <div class="match-score score-upcoming">So 16:00</div>
+          </div>
+        </div>
+
+        <!-- FULL LEAGUE TABLE (dynamic from Supabase) -->
+        <div class="section-header" style="margin-top:40px;"><h2 id="matchesTableTitle">Tabulka</h2></div>
+        <div id="matchesLeagueTable"></div>
+      </div>
+
+      <!-- TEAMS -->
+      <div class="page-section" id="page-teams">
+        <div class="section-header"><h2>Naše týmy</h2></div>
+        <div class="teams-grid" id="teamsGrid">
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=400&q=80')"></div><div class="team-card-body"><h4>Muži A</h4><span>I.A třída | 22 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=400&q=80')"></div><div class="team-card-body"><h4>Muži B</h4><span>III. třída | 18 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1596458397260-91f31e3e0336?w=400&q=80')"></div><div class="team-card-body"><h4>Dorost U19</h4><span>Krajský přebor | 20 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1606925797300-0b35e9d1794e?w=400&q=80')"></div><div class="team-card-body"><h4>Žáci U15</h4><span>Okresní přebor | 18 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1587384474964-3a06ce1ce699?w=400&q=80')"></div><div class="team-card-body"><h4>Žáci U13</h4><span>Okresní přebor | 16 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1577223625816-7546f13df25d?w=400&q=80')"></div><div class="team-card-body"><h4>Přípravka U11</h4><span>Okresní soutěž | 15 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400&q=80')"></div><div class="team-card-body"><h4>Přípravka U9</h4><span>Mini přípravka | 14 hráčů</span></div></div>
+          <div class="team-card"><div class="team-card-img" style="background-image:url('https://images.unsplash.com/photo-1518604666860-9ed391f76460?w=400&q=80')"></div><div class="team-card-body"><h4>Přípravka U7</h4><span>Mini přípravka | 12 hráčů</span></div></div>
+        </div>
+      </div>
+
+      <!-- STANDINGS -->
+      <div class="page-section" id="page-standings">
+        <div class="section-header"><h2>Tabulky</h2></div>
+        <div style="margin-bottom:20px;">
+          <select id="publicStandingsSelect" onchange="loadPublicStandings(this.value)" style="padding:10px 16px;border:2px solid #ddd;font-size:0.9rem;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-width:220px;background:white;">
+            <option value="">-- Vyberte kategorii --</option>
+          </select>
+        </div>
+        <div id="publicStandingsWrap">
+          <p style="color:var(--gray);font-size:0.88rem;">Vyberte kategorii pro zobrazení tabulky.</p>
+        </div>
+      </div>
+
+      <!-- NEWS -->
+      <div class="page-section" id="page-news">
+        <div class="section-header"><h2>Články a novinky</h2></div>
+        <div class="news-grid" id="fullNewsGrid">
+          <div class="news-card featured">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=800&q=80')"><div class="tag">Výsledek</div></div>
+            <div class="news-body"><div class="news-date">6. dubna 2026</div><h3>Domácí výhra! MSK Trmice porazili FK Mojžíř 3:1</h3><p>Skvělý výkon celého mužstva přinesl důležité tři body. Dvěma góly se blýskl kapitán Petr Dvořák, třetí přidal Tomáš Novák.</p></div>
+          </div>
+          <div class="news-card">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=600&q=80')"><div class="tag">Mládež</div></div>
+            <div class="news-body"><div class="news-date">3. dubna 2026</div><h3>Přípravka U11 ovládla turnaj v Děčíně</h3><p>Naši nejmladší fotbalisté si zaslouženě odvezli pohár za první místo.</p></div>
+          </div>
+          <div class="news-card">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1551958219-acbc608c6377?w=600&q=80')"><div class="tag">Přestup</div></div>
+            <div class="news-body"><div class="news-date">1. dubna 2026</div><h3>Tomáš Novák posiluje A-mužstvo</h3><p>Z FK Ústí nad Labem přichází na hostování talentovaný záložník.</p></div>
+          </div>
+          <div class="news-card">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=600&q=80')"><div class="tag">Klub</div></div>
+            <div class="news-body"><div class="news-date">28. března 2026</div><h3>Nový povrch na víceúčelovém hřišti</h3><p>Díky dotaci z Ústeckého kraje jsme nechali položit nový umělý povrch.</p></div>
+          </div>
+          <div class="news-card">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&q=80')"><div class="tag">Sezóna</div></div>
+            <div class="news-body"><div class="news-date">15. března 2026</div><h3>Jarní část sezóny je v plném proudu</h3><p>Po zimní přípravě startuje jarní část I.A třídy. Cíl je jasný — postup!</p></div>
+          </div>
+          <div class="news-card">
+            <div class="news-img" style="background-image:url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=600&q=80')"><div class="tag">Akce</div></div>
+            <div class="news-body"><div class="news-date">10. března 2026</div><h3>Pozvánka na Trmický fotbalový kemp</h3><p>Letní kemp pro děti 6–14 let. Registrace spuštěna!</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="page-section" id="page-gallery">
+        <div class="section-header"><h2>Fotogalerie</h2></div>
+        <div class="gallery-grid" id="galleryGrid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=1200&q=80','Zápas')"><img src="https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=500&q=80" alt="Zápas" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&q=80','Stadion')"><img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=500&q=80" alt="Stadion" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1551958219-acbc608c6377?w=1200&q=80','Trénink')"><img src="https://images.unsplash.com/photo-1551958219-acbc608c6377?w=500&q=80" alt="Trénink" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=1200&q=80','Tým')"><img src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=500&q=80" alt="Tým" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=1200&q=80','Mládež')"><img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=500&q=80" alt="Mládež" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=1200&q=80','Akce')"><img src="https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=500&q=80" alt="Akce" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200&q=80','Fotbal')"><img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=500&q=80" alt="Fotbal" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=1200&q=80','Hřiště')"><img src="https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=500&q=80" alt="Hřiště" loading="lazy"></div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&q=80','Fanoušci')"><img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=500&q=80" alt="Fanoušci" loading="lazy"></div>
+        </div>
+      </div>
+
+      <!-- RESERVATION -->
+      <div class="page-section" id="page-reservation">
+        <div class="section-header"><h2>Rezervace hřiště</h2></div>
+        <div class="res-courts" id="resCourts">
+          <div style="text-align:center;color:var(--gray);padding:20px;">Nacitam kurty...</div>
+        </div>
+        <div class="calendar-container">
+          <div class="cal-header">
+            <button class="cal-nav" onclick="calNav(-1)"><svg style="width:16px;height:16px;fill:#333"><use href="#ic-chevron-left"/></svg></button>
+            <h3 id="calTitle"></h3>
+            <button class="cal-nav" onclick="calNav(1)"><svg style="width:16px;height:16px;fill:#333"><use href="#ic-chevron-right"/></svg></button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div id="timeSlotsContainer" style="display:none;">
+          <h3 style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:1rem;margin-bottom:12px;color:var(--black);" id="timeSlotsTitle">Dostupné časy</h3>
+          <div class="time-slots" id="timeSlots"></div>
+        </div>
+        <div class="booking-form" id="bookingForm">
+          <h3 style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:1.1rem;margin-bottom:16px;">Dokončit rezervaci</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Jmeno a prijmeni *</label><input type="text" id="bookingName" placeholder="Jan Novak" required></div>
+            <div class="form-group"><label>Telefon</label><input type="tel" id="bookingPhone" placeholder="+420 "></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email</label><input type="email" id="bookingEmail" placeholder="jan@email.cz"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <div id="bookingSummary" style="font-size:0.85rem;color:var(--gray);"></div>
+            <button class="btn btn-red" onclick="showPayment()">Zaplatit a rezervovat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="page-section" id="page-contact">
+        <div class="section-header"><h2>Kontakt</h2></div>
+        <div class="contact-grid">
+          <div class="contact-info-card">
+            <h3>MSK Trmice</h3>
+            <div class="contact-row">
+              <div class="contact-icon"><svg><use href="#ic-pin"/></svg></div>
+              <div><div class="label">Adresa</div><div class="value">Tyršova 882, 400 04 Trmice</div></div>
+            </div>
+            <div class="contact-row">
+              <div class="contact-icon"><svg><use href="#ic-phone"/></svg></div>
+              <div><div class="label">Telefon</div><div class="value"><a href="tel:+420475620392">+420 475 620 392</a></div></div>
+            </div>
+            <div class="contact-row">
+              <div class="contact-icon"><svg><use href="#ic-mail"/></svg></div>
+              <div><div class="label">Email</div><div class="value"><a href="mailto:msk.trmice@gmail.com">msk.trmice@gmail.com</a></div></div>
+            </div>
+            <div class="contact-row">
+              <div class="contact-icon"><svg><use href="#ic-stadium"/></svg></div>
+              <div><div class="label">Stadion</div><div class="value">Fotbalový areál Trmice</div></div>
+            </div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid #eee;">
+              <h4 style="font-size:0.82rem;color:var(--black);margin-bottom:8px;">VEDENÍ KLUBU</h4>
+              <div id="contactsList" style="font-size:0.85rem;color:#555;line-height:1.8;">
+                <strong>Předseda:</strong> Jan Kořínek<br>
+                <strong>Sportovní ředitel:</strong> Martin Procházka<br>
+                <strong>Trenér A-mužstva:</strong> Vladimír Šmicer
+              </div>
+            </div>
+          </div>
+          <div class="map-container">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2515.8!2d14.0289!3d50.6553!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNTDCsDM5JzE5LjEiTiAxNMKwMDEnNDQuMCJF!5e0!3m2!1scs!2scz!4v1" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARTICLE DETAIL (in-page) -->
+      <div class="page-section" id="page-article-detail">
+        <div class="article-back-row">
+          <a onclick="go('news')" class="article-back-link"><svg style="width:14px;height:14px;fill:var(--red);transform:rotate(180deg)"><use href="#ic-chevron-right"/></svg> Zpet na clanky</a>
+        </div>
+        <div class="article-hero-block">
+          <img id="articleHeroImg" src="" alt="">
+          <div class="article-hero-overlay">
+            <span class="article-hero-tag" id="articleTag"></span>
+            <h1 id="articleTitle"></h1>
+          </div>
+        </div>
+        <div class="article-meta-row">
+          <span id="articleDate"></span>
+          <span class="article-meta-sep">|</span>
+          <span id="articleCat" style="color:var(--red);font-weight:600;"></span>
+        </div>
+        <div class="article-body-text" id="articleText"></div>
+        <div class="article-back-bottom">
+          <a onclick="go('news')" class="article-back-link"><svg style="width:14px;height:14px;fill:var(--red);transform:rotate(180deg)"><use href="#ic-chevron-right"/></svg> Zpet na clanky</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-widget next-match-widget">
+        <div class="widget-header">Příští zápas</div>
+        <div class="widget-body" id="sidebarNextMatch">
+          <div class="teams-row">
+            <div class="team-name">MSK Trmice</div>
+            <div class="vs-badge">VS</div>
+            <div class="team-name">FK Řetěnice</div>
+          </div>
+          <div class="match-detail">
+            <strong>Sobota 12.4. | 16:00</strong><br>
+            I.A třída — 23. kolo<br>
+            Stadion Trmice
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-widget">
+        <div class="widget-header" id="sidebarTableTitle">Tabulka</div>
+        <div class="widget-body" style="padding:10px 12px;">
+          <div id="sidebarLeagueTable"></div>
+          <div style="text-align:center;margin-top:10px;">
+            <a onclick="go('standings')" style="font-size:0.72rem;color:var(--red);text-decoration:none;font-weight:600;cursor:pointer;">Kompletní tabulky &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-widget">
+        <div class="widget-header">Generální partner</div>
+        <div class="gen-partner" id="sidebarGenPartner">
+          <div class="label">Generální partner</div>
+          <div style="margin-top:10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:1.4rem;font-weight:700;color:var(--dark);letter-spacing:2px;">MĚSTO TRMICE</div>
+          <div style="font-size:0.75rem;color:var(--gray);margin-top:4px;">Oficiální partner klubu</div>
+        </div>
+      </div>
+
+      <div class="sidebar-widget">
+        <div class="widget-header">Partneři klubu</div>
+        <div class="widget-body">
+          <div class="partners-grid" id="sidebarPartners">
+            <div class="partner-logo" title="Město Ústí nad Labem"><div class="partner-text">MĚSTO<br>ÚSTÍ N.L.</div></div>
+            <div class="partner-logo" title="Ústecký kraj"><div class="partner-text">ÚSTECKÝ<br>KRAJ</div></div>
+            <div class="partner-logo" title="Stavebniny"><div class="partner-text">STAVEX<br>s.r.o.</div></div>
+            <div class="partner-logo" title="Sport"><div class="partner-text">SPORT<br>CENTRUM</div></div>
+            <div class="partner-logo" title="Pekárna"><div class="partner-text">PEKÁRNA<br>TRMICE</div></div>
+            <div class="partner-logo" title="Autodíly"><div class="partner-text">AUTO<br>PARTS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-widget" style="overflow:hidden;">
+        <div class="res-cta">
+          <h3>Rezervujte si kurt</h3>
+          <p>Beach volejbal, tenis a víceúčelové hřiště online.</p>
+          <a class="btn" onclick="go('reservation')">Rezervovat &rarr;</a>
+        </div>
+      </div>
+
+      <div class="sidebar-widget" style="display:none;">
+        <div class="widget-header">FAČR Data</div>
+        <div class="widget-body" style="text-align:center;">
+          <p style="font-size:0.82rem;color:var(--gray);margin-bottom:10px;">Výsledky a statistiky z portálu Fotbalové asociace ČR.</p>
+          <a href="https://is.fotbal.cz" target="_blank" class="btn btn-red" style="font-size:0.78rem;padding:8px 20px;">Otevřít is.fotbal.cz</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+
+<!-- LIGHTBOX -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-title" id="lightboxTitle"></div>
+</div>
+
+<!-- TEAM DETAIL OVERLAY -->
+<div class="team-detail-overlay" id="teamDetailOverlay" onclick="if(event.target===this)closeTeamDetail()">
+  <div class="team-detail-box">
+    <div class="team-detail-header" id="teamDetailHeader">
+      <button class="close-btn" onclick="closeTeamDetail()">X</button>
+      <h2 id="teamDetailName"></h2>
+    </div>
+    <div class="team-detail-info" id="teamDetailInfo"></div>
+    <div id="teamDetailRoster"></div>
+  </div>
+</div>
+
+<!-- MATCH DETAIL MODAL -->
+<div class="match-detail-modal" id="matchDetailModal" onclick="if(event.target===this)this.classList.remove('visible')">
+  <div class="match-detail-box">
+    <div class="match-detail-top">
+      <div class="match-detail-league" id="mdLeague"></div>
+      <div class="match-detail-teams">
+        <div class="match-detail-team">
+          <img id="mdLogo1" src="" alt="">
+          <div class="tname" id="mdTeam1"></div>
+        </div>
+        <div class="match-detail-vs" id="mdVsBadge">VS</div>
+        <div class="match-detail-team">
+          <img id="mdLogo2" src="" alt="">
+          <div class="tname" id="mdTeam2"></div>
+        </div>
+      </div>
+      <div class="match-detail-result" id="mdResult" style="display:none;"></div>
+    </div>
+    <div class="match-detail-info">
+      <div class="match-detail-row"><svg><use href="#ic-calendar"/></svg><span class="label">Datum</span><span class="value" id="mdDate"></span></div>
+      <div class="match-detail-row"><svg><use href="#ic-clock"/></svg><span class="label">Výkop</span><span class="value" id="mdTime"></span></div>
+      <div class="match-detail-row"><svg><use href="#ic-map-pin"/></svg><span class="label">Místo</span><span class="value" id="mdVenue"></span></div>
+      <div class="match-detail-row" id="mdStreamRow" style="display:none;"><svg><use href="#ic-play"/></svg><span class="label">Stream</span><span class="value"><a id="mdStreamLink" href="#" target="_blank">Sledovat živě</a></span></div>
+    </div>
+    <div class="match-detail-close"><button onclick="document.getElementById('matchDetailModal').classList.remove('visible')">Zavřít</button></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <h3>Zvolte způsob platby</h3>
+    <p id="paymentSummary">Beach volejbal | 12.4.2026 | 10:00 – 11:00 | 250 Kč</p>
+    <div class="payment-options">
+      <button class="payment-btn" onclick="completePayment('GoPay')"><svg style="fill:#4caf50"><use href="#ic-credit-card"/></svg> GoPay</button>
+      <button class="payment-btn" onclick="completePayment('Karta')"><svg style="fill:#1976d2"><use href="#ic-credit-card"/></svg> Platba kartou</button>
+      <button class="payment-btn" onclick="completePayment('Apple Pay')"><svg style="fill:#333"><use href="#ic-credit-card"/></svg> Apple Pay</button>
+    </div>
+    <div class="cancel-link" onclick="hidePayment()">Zrušit</div>
+  </div>
+</div>
+
+<!-- COOKIE CONSENT -->
+<div id="cookieConsent" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(17,17,17,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,0.08);padding:18px 24px;font-size:0.84rem;color:rgba(255,255,255,0.7);">
+  <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:280px;">Tento web pouziva cookies pro zakladni funkcnost a analyzu navstevnosti. Pokracovanim v prohlizeni souhlassite s jejich pouzitim.</div>
+    <div style="display:flex;gap:10px;flex-shrink:0;">
+      <button onclick="acceptCookies()" style="padding:10px 28px;background:var(--red);color:white;border:none;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:0.2s;">Souhlasim</button>
+      <button onclick="declineCookies()" style="padding:10px 20px;background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.15);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:0.8rem;font-weight:500;cursor:pointer;transition:0.2s;">Pouze nezbytne</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="logo-area" href="#" onclick="go('home');return false;" style="display:inline-flex;">
+          <img src="https://www.sportmap.cz/sport/fotbal/sport-klub/msk-trmice-id.png" alt="MSK Trmice" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">
+          <div class="logo-text"><span class="name" style="font-size:1.2rem;">MSK TRMICE</span><span class="sub">Městský sportovní klub</span></div>
+        </a>
+        <p>Městský sportovní klub Trmice — tradice, vášeň a komunita od roku 1920. Fotbal pro všechny věkové kategorie a moderní sportovní zázemí.</p>
+      </div>
+      <div>
+        <h4>Navigace</h4>
+        <ul>
+          <li><a href="#" onclick="go('home');return false;">Úvod</a></li>
+          <li><a href="#" onclick="go('matches');return false;">Zápasy</a></li>
+          <li><a href="#" onclick="go('teams');return false;">Týmy</a></li>
+          <li><a href="#" onclick="go('news');return false;">Články</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Služby</h4>
+        <ul>
+          <li><a href="#" onclick="go('reservation');return false;">Rezervace kurt</a></li>
+          <li><a href="#" onclick="go('gallery');return false;">Fotogalerie</a></li>
+          <li><a href="#" onclick="go('matches');return false;">Tabulka soutěže</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="tel:+420475620392">+420 475 620 392</a></li>
+          <li><a href="mailto:msk.trmice@gmail.com">msk.trmice@gmail.com</a></li>
+          <li>Tyršova 882</li>
+          <li>400 04 Trmice</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 MSK Trmice. Všechna práva vyhrazena. | Web vytvořil <a href="https://zapidesign.cz" target="_blank" style="color:var(--red);text-decoration:none;font-weight:600;">zapidesign.cz</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://sdmmjwsdzfkkzbwveluq.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbW1qd3NkemZra3pid3ZlbHVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTgwNjUsImV4cCI6MjA5MTI5NDA2NX0.WT3T_7E9K7hn56myPG2wpPcm7C1hNo4WsWtjX5xcoUg';
+const sb = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+const czMonthNames = ['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+const czDayShort = ['Ne','Po','Út','St','Čt','Pá','So'];
+
+function formatCzDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.getDate() + '. ' + czMonthNames[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function matchScoreClass(m) {
+  if (!m.played) return 'score-upcoming';
+  const trmiceHome = m.home_team.includes('Trmice');
+  const homeW = m.home_score > m.away_score;
+  const draw = m.home_score === m.away_score;
+  if (draw) return 'score-draw';
+  return (trmiceHome ? homeW : !homeW) ? 'score-win' : 'score-loss';
+}
+
+/* Load all dynamic data from Supabase */
+async function loadSiteData() {
+  if (!sb) return;
+  try {
+    await Promise.all([loadArticlesFromDB(), loadMatchesFromDB(), loadPhotosFromDB(), loadPartnersFromDB(), loadContactsFromDB(), loadTeamsFromDB()]);
+  } catch(e) { console.warn('Supabase load error:', e); }
+}
+
+let articlesCache = [];
+async function loadArticlesFromDB() {
+  const {data} = await sb.from('articles').select('*').eq('published', true).order('published_at', {ascending: false});
+  if (!data || !data.length) return;
+  articlesCache = data;
+
+  function esc(s) { return (s||'').replace(/'/g, "\\'").replace(/\n/g, "\\n"); }
+
+  // Homepage news
+  const homeGrid = document.getElementById('homeNewsGrid');
+  if (homeGrid) {
+    homeGrid.innerHTML = data.slice(0, 3).map((a, i) => `
+      <div class="news-card ${i===0?'featured':''}" onclick="openArticle('${esc(a.title)}','${esc(a.tag)}','${formatCzDate(a.published_at)}','${esc(a.image_url)}','${esc(a.content||a.excerpt)}')">
+        <div class="news-img" style="background-image:url('${a.image_url||'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=80'}')"><div class="tag">${a.tag||'Klub'}</div></div>
+        <div class="news-body">
+          <div class="news-date">${formatCzDate(a.published_at)}</div>
+          <h3>${a.title}</h3>
+          <p>${a.excerpt||''}</p>
+          <span class="read-more">Číst více &rarr;</span>
+        </div>
+      </div>`).join('');
+  }
+
+  // Full news page
+  const newsGrid = document.getElementById('fullNewsGrid');
+  if (newsGrid) {
+    newsGrid.innerHTML = data.map((a, i) => `
+      <div class="news-card ${i===0?'featured':''}" onclick="openArticle('${esc(a.title)}','${esc(a.tag)}','${formatCzDate(a.published_at)}','${esc(a.image_url)}','${esc(a.content||a.excerpt)}')">
+        <div class="news-img" style="background-image:url('${a.image_url||'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=80'}')"><div class="tag">${a.tag||'Klub'}</div></div>
+        <div class="news-body">
+          <div class="news-date">${formatCzDate(a.published_at)}</div>
+          <h3>${a.title}</h3>
+          <p>${(a.excerpt||'').substring(0, 150)}${(a.excerpt||'').length > 150 ? '...' : ''}</p>
+          <span class="read-more">Číst více &rarr;</span>
+        </div>
+      </div>`).join('');
+  }
+}
+
+async function loadMatchesFromDB() {
+  const {data} = await sb.from('matches').select('*').order('date', {ascending: false});
+  if (!data || !data.length) return;
+
+  const played = data.filter(m => m.played);
+  const upcoming = data.filter(m => !m.played).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  // Homepage upcoming
+  const homeMatches = document.getElementById('homeMatchesList');
+  if (homeMatches && upcoming.length) {
+    homeMatches.innerHTML = upcoming.slice(0, 2).map(m => {
+      const d = new Date(m.date);
+      return `<div class="match-card" onclick="showMatchDetail('${m.home_team}','${m.away_team}','${m.league||''} ${m.round||''}','${czDayShort[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}','${m.time?m.time.slice(0,5):''}','${m.venue||''}','','')" style="cursor:pointer">
+        <div class="match-date-col"><div class="match-day">${d.getDate()}</div><div class="match-month">${czMonthNames[d.getMonth()].slice(0,3)}</div></div>
+        <div class="match-info"><div class="match-league">${m.league||''} ${m.round?'— '+m.round:''}</div><div class="match-teams">${m.home_team} <span class="vs">vs</span> ${m.away_team}</div><div class="match-meta">${m.time?m.time.slice(0,5)+' | ':''}${m.venue||''}</div></div>
+        <div class="match-score score-upcoming">${m.time?m.time.slice(0,5):''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Full matches page
+  const matchesList = document.getElementById('fullMatchesList');
+  if (matchesList) {
+    let html = '<h3 style="font-size:1rem;color:var(--gray);margin-bottom:14px;letter-spacing:1px;">VÝSLEDKY</h3>';
+    played.slice(0, 10).forEach(m => {
+      const d = new Date(m.date);
+      const sc = m.home_score + ' : ' + m.away_score;
+      html += `<div class="match-card" onclick="showMatchDetail('${m.home_team}','${m.away_team}','${m.league||''} ${m.round||''}','${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}','${m.time?m.time.slice(0,5):''}','${m.venue||''}','${sc}','')" style="cursor:pointer">
+        <div class="match-date-col"><div class="match-day">${d.getDate()}</div><div class="match-month">${czMonthNames[d.getMonth()].slice(0,3)}</div></div>
+        <div class="match-info"><div class="match-league">${m.league||''} ${m.round?'— '+m.round:''}</div><div class="match-teams">${m.home_team} <span class="vs">vs</span> ${m.away_team}</div><div class="match-meta">${m.venue||''}</div></div>
+        <div class="match-score ${matchScoreClass(m)}">${sc}</div>
+      </div>`;
+    });
+    html += '<h3 style="font-size:1rem;color:var(--gray);margin:24px 0 14px;letter-spacing:1px;">NADCHÁZEJÍCÍ</h3>';
+    upcoming.forEach(m => {
+      const d = new Date(m.date);
+      html += `<div class="match-card" onclick="showMatchDetail('${m.home_team}','${m.away_team}','${m.league||''} ${m.round||''}','${czDayShort[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}','${m.time?m.time.slice(0,5):''}','${m.venue||''}','','')" style="cursor:pointer">
+        <div class="match-date-col"><div class="match-day">${d.getDate()}</div><div class="match-month">${czMonthNames[d.getMonth()].slice(0,3)}</div></div>
+        <div class="match-info"><div class="match-league">${m.league||''} ${m.round?'— '+m.round:''}</div><div class="match-teams">${m.home_team} <span class="vs">vs</span> ${m.away_team}</div><div class="match-meta">${m.time?m.time.slice(0,5)+' | ':''}${m.venue||''}</div></div>
+        <div class="match-score score-upcoming">${m.time?czDayShort[d.getDay()]+' '+m.time.slice(0,5):''}</div>
+      </div>`;
+    });
+    matchesList.innerHTML = html;
+  }
+
+  // Sidebar next match
+  if (upcoming.length) {
+    const next = upcoming[0];
+    const nd = new Date(next.date);
+    const nextEl = document.getElementById('sidebarNextMatch');
+    if (nextEl) {
+      nextEl.innerHTML = `
+        <div class="teams-row"><div class="team-name">${next.home_team}</div><div class="vs-badge">VS</div><div class="team-name">${next.away_team}</div></div>
+        <div class="match-detail"><strong>${czDayShort[nd.getDay()]} ${nd.getDate()}.${nd.getMonth()+1}. | ${next.time?next.time.slice(0,5):''}</strong><br>${next.league||''} ${next.round?'— '+next.round:''}<br>${next.venue||''}</div>`;
+    }
+  }
+
+  // Ticker
+  const tickerTrack = document.getElementById('tickerTrack');
+  if (tickerTrack && (upcoming.length || played.length)) {
+    let spans = '';
+    upcoming.slice(0,3).forEach(m => {
+      const d = new Date(m.date);
+      spans += `<span>${czDayShort[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}. ${m.time?m.time.slice(0,5):''} — ${m.home_team} vs ${m.away_team} (${m.venue||''})</span>`;
+    });
+    if (played.length) {
+      const last = played[0];
+      spans += `<span>Poslední výsledek: ${last.home_team} ${last.home_score}:${last.away_score} ${last.away_team}</span>`;
+    }
+    spans += '<span>Rezervujte si kurt online — Beach, Tenis, Víceúčelový</span>';
+    // Duplicate for seamless scroll
+    tickerTrack.innerHTML = spans + spans;
+  }
+}
+
+async function loadPhotosFromDB() {
+  const {data} = await sb.from('photos').select('*').order('created_at', {ascending: false});
+  if (!data || !data.length) return;
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  grid.innerHTML = data.map(p => `
+    <div class="gallery-item" onclick="openLightbox('${p.image_url}','${(p.title||'').replace(/'/g,"\\'")}')">
+      <img src="${p.image_url}" alt="${p.title||''}" loading="lazy" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+      ${p.title ? '<div style="padding:6px 0;font-size:0.82rem;font-weight:600;">'+p.title+'</div>' : ''}
+    </div>`).join('');
+}
+
+async function loadPartnersFromDB() {
+  const {data} = await sb.from('partners').select('*').eq('active', true).order('sort_order');
+  if (!data || !data.length) return;
+
+  const general = data.find(p => p.tier === 'general');
+  const others = data.filter(p => p.tier !== 'general');
+
+  if (general) {
+    const genEl = document.getElementById('sidebarGenPartner');
+    if (genEl) genEl.innerHTML = `
+      <div class="label">Generální partner</div>
+      ${general.logo_url ? '<img src="'+general.logo_url+'" alt="'+general.name+'" style="max-width:120px;margin-top:10px;">' : ''}
+      <div style="margin-top:10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:1.4rem;font-weight:700;color:var(--dark);letter-spacing:2px;">${general.name.toUpperCase()}</div>
+      <div style="font-size:0.75rem;color:var(--gray);margin-top:4px;">Oficiální partner klubu</div>`;
+  }
+
+  if (others.length) {
+    const partnersGrid = document.getElementById('sidebarPartners');
+    if (partnersGrid) partnersGrid.innerHTML = others.map(p => `
+      <div class="partner-logo" title="${p.name}">
+        ${p.logo_url ? '<img src="'+p.logo_url+'" alt="'+p.name+'" style="max-width:90%;max-height:90%;object-fit:contain;">' : '<div class="partner-text">'+p.name.replace(' ','<br>')+'</div>'}
+      </div>`).join('');
+  }
+}
+
+async function loadContactsFromDB() {
+  const {data} = await sb.from('contacts').select('*').order('sort_order');
+  if (!data || !data.length) return;
+  const container = document.getElementById('contactsList');
+  if (!container) return;
+  container.innerHTML = data.map(c =>
+    `<strong>${c.role}:</strong> ${c.name}${c.phone ? ' | '+c.phone : ''}${c.email ? ' | '+c.email : ''}<br>`
+  ).join('');
+}
+
+let teamsCache = [];
+async function loadTeamsFromDB() {
+  const {data} = await sb.from('teams').select('*').eq('active', true).order('sort_order');
+  if (!data || !data.length) return;
+  teamsCache = data;
+  const grid = document.getElementById('teamsGrid');
+  if (!grid) return;
+  grid.innerHTML = data.map((t, i) => `
+    <div class="team-card" onclick="openTeamDetail(${i})">
+      <div class="team-card-img" style="background-image:url('${t.image_url||'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&q=80'}')"></div>
+      <div class="team-card-body"><h4>${t.name}</h4><span>${t.league||''} | ${t.player_count||0} hráčů</span></div>
+    </div>`).join('');
+}
+
+async function openTeamDetail(idx) {
+  const t = teamsCache[idx];
+  if (!t) return;
+  document.getElementById('teamDetailName').textContent = t.name;
+  document.getElementById('teamDetailHeader').style.backgroundImage =
+    "url('" + (t.image_url||'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&q=80') + "')";
+  document.getElementById('teamDetailInfo').textContent =
+    (t.league ? t.league + ' | ' : '') + (t.player_count||0) + ' hráčů';
+  document.getElementById('teamDetailRoster').innerHTML =
+    '<div class="roster-empty">Načítám soupisku...</div>';
+  document.getElementById('teamDetailOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  const {data: players} = await sb.from('players').select('*')
+    .eq('team_id', t.id).eq('active', true).order('sort_order').order('number');
+  const roster = document.getElementById('teamDetailRoster');
+  if (!players || !players.length) {
+    roster.innerHTML = '<div class="roster-empty">Soupiska zatím nebyla zveřejněna.</div>';
+    return;
+  }
+  roster.innerHTML = '<div class="roster-grid">' + players.map(p => {
+    const photo = p.photo_url
+      ? `<img class="player-card-photo" src="${p.photo_url}" alt="${p.first_name} ${p.last_name}">`
+      : `<div class="player-card-placeholder">${(p.first_name||'')[0]||''}${(p.last_name||'')[0]||''}</div>`;
+    return `<div class="player-card">
+      ${photo}
+      <div class="player-card-name">${p.first_name} ${p.last_name}</div>
+      <div class="player-card-meta">${p.position||''} ${p.age ? '| '+p.age+' let' : ''}</div>
+      ${p.number ? '<div class="player-card-number">#'+p.number+'</div>' : ''}
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function closeTeamDetail() {
+  document.getElementById('teamDetailOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function go(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  const navPage = page === 'article-detail' ? 'news' : page;
+  document.querySelectorAll('#mainNav > a, #mainNav .nav-dropdown > a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === navPage);
+  });
+  const isHome = page === 'home';
+  document.getElementById('heroSection').style.display = isHome ? '' : 'none';
+  document.getElementById('heroBottomZone').style.display = isHome ? '' : 'none';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toggleMobileNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+
+window.addEventListener('scroll', () => {
+  document.getElementById('header').classList.toggle('scrolled', window.scrollY > 10);
+});
+
+/* STANDINGS */
+async function initPublicStandings() {
+  const sel = document.getElementById('publicStandingsSelect');
+  const {data:teams} = await sb.from('teams').select('id,name').order('sort_order');
+  sel.innerHTML = '<option value="">-- Vyberte kategorii --</option>' +
+    (teams||[]).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+}
+async function loadPublicStandings(teamId) {
+  const wrap = document.getElementById('publicStandingsWrap');
+  if (!teamId) { wrap.innerHTML = '<p style="color:var(--gray);font-size:0.88rem;">Vyberte kategorii pro zobrazení tabulky.</p>'; return; }
+  const {data} = await sb.from('standings').select('*').eq('team_id', teamId).order('position');
+  if (!data || !data.length) {
+    wrap.innerHTML = '<p style="color:var(--gray);font-size:0.88rem;">Pro tuto kategorii zatím není tabulka k dispozici.</p>';
+    return;
+  }
+  wrap.innerHTML = `<table class="standings-table">
+    <thead><tr><th>#</th><th>Tým</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>Body</th></tr></thead>
+    <tbody>${data.map(s => `<tr class="${s.is_own_club ? 'own-club' : ''}">
+      <td>${s.position}</td>
+      <td>${s.club_name}</td>
+      <td>${s.matches_played}</td><td>${s.wins}</td><td>${s.draws}</td><td>${s.losses}</td>
+      <td>${s.goals_for}:${s.goals_against}</td>
+      <td class="pts">${s.points}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+initPublicStandings();
+
+/* LOAD MAIN TEAM STANDINGS (for matches page + sidebar) */
+async function loadMainTeamStandings() {
+  if (!sb) return;
+  // Get the first team (Muži A) which has sort_order 1
+  const {data: teams} = await sb.from('teams').select('id,name').order('sort_order').limit(1);
+  if (!teams || !teams.length) return;
+  const mainTeam = teams[0];
+  const {data} = await sb.from('standings').select('*').eq('team_id', mainTeam.id).order('position');
+  if (!data || !data.length) return;
+
+  // Update title
+  const titleEl = document.getElementById('matchesTableTitle');
+  if (titleEl) titleEl.textContent = 'Tabulka — ' + mainTeam.name;
+  const sidebarTitle = document.getElementById('sidebarTableTitle');
+  if (sidebarTitle) sidebarTitle.textContent = 'Tabulka — ' + mainTeam.name;
+
+  // Full table on matches page
+  const fullWrap = document.getElementById('matchesLeagueTable');
+  if (fullWrap) {
+    fullWrap.innerHTML = `<table class="standings-table">
+      <thead><tr><th>#</th><th>Tým</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr></thead>
+      <tbody>${data.map(s => `<tr class="${s.is_own_club ? 'own-club' : ''}">
+        <td>${s.position}.</td>
+        <td>${s.is_own_club ? '<strong style="color:var(--red);">'+s.club_name+'</strong>' : s.club_name}</td>
+        <td>${s.matches_played}</td><td>${s.wins}</td><td>${s.draws}</td><td>${s.losses}</td>
+        <td>${s.goals_for}:${s.goals_against}</td>
+        <td class="pts">${s.points}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  // Compact sidebar table
+  const sidebarWrap = document.getElementById('sidebarLeagueTable');
+  if (sidebarWrap) {
+    sidebarWrap.innerHTML = `<table class="league-table">
+      <thead><tr><th>Tým</th><th>Z</th><th>B</th></tr></thead>
+      <tbody>${data.map(s => `<tr class="${s.is_own_club ? 'highlight' : ''}">
+        <td><span class="pos">${s.position}.</span> <span class="team-n">${s.club_name}</span></td>
+        <td>${s.matches_played}</td>
+        <td>${s.points}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }
+}
+loadMainTeamStandings();
+
+/* RESERVATION */
+let courts = [];
+let selectedCourt = 0, calYear, calMonth, selectedDate = null, selectedSlot = null;
+let monthReservations = []; // cache reservations for current month
+const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth();
+const SLOTS_PER_DAY = 14; // 8:00-21:00 = 14 slots
+
+const iconMap = {volleyball:'ic-volleyball', tennis:'ic-tennis', football:'ic-ball', ball:'ic-ball', basketball:'ic-ball'};
+
+async function loadCourtsForReservation() {
+  if (!sb) return;
+  const {data} = await sb.from('courts').select('*').eq('active', true).order('sort_order');
+  if (!data || !data.length) return;
+  courts = data.map(c => ({id: c.id, name: c.name, price: c.price_per_hour, icon: c.icon || 'ball'}));
+  const container = document.getElementById('resCourts');
+  container.innerHTML = courts.map((c, i) => `
+    <div class="court-card${i===0?' active':''}" onclick="selectCourt(${i})">
+      <div class="court-icon"><svg style="fill:none;stroke:var(--red);stroke-width:2"><use href="#${iconMap[c.icon]||'ic-ball'}"/></svg></div>
+      <h4>${c.name}</h4>
+      <div class="court-price">${c.price} Kc <small>/hod</small></div>
+    </div>`).join('');
+  await loadMonthReservations();
+  renderCalendar();
+}
+
+function selectCourt(idx) {
+  selectedCourt = idx;
+  document.querySelectorAll('.court-card').forEach((c,i) => c.classList.toggle('active', i===idx));
+  renderCalendar();
+  if (selectedDate) renderTimeSlots();
+}
+
+const czMonths = ['Leden','Unor','Brezen','Duben','Kveten','Cerven','Cervenec','Srpen','Zari','Rijen','Listopad','Prosinec'];
+const czDays = ['Po','Ut','St','Ct','Pa','So','Ne'];
+
+async function loadMonthReservations() {
+  if (!sb || !courts.length) return;
+  const courtId = courts[selectedCourt].id;
+  const from = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-01';
+  const lastDay = new Date(calYear, calMonth+1, 0).getDate();
+  const to = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-' + String(lastDay).padStart(2,'0');
+  const {data} = await sb.from('reservations').select('date,time_from,time_to')
+    .eq('court_id', courtId).gte('date', from).lte('date', to);
+  monthReservations = data || [];
+}
+
+function getReservationsForDate(dateStr) {
+  return monthReservations.filter(r => r.date === dateStr);
+}
+
+function isDayFullyBooked(day) {
+  const dateStr = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+  const dayRes = getReservationsForDate(dateStr);
+  return dayRes.length >= SLOTS_PER_DAY;
+}
+
+function renderCalendar() {
+  document.getElementById('calTitle').textContent = czMonths[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  czDays.forEach(d => { const el=document.createElement('div'); el.className='cal-day-name'; el.textContent=d; grid.appendChild(el); });
+  const first = new Date(calYear, calMonth, 1);
+  let startDay = (first.getDay()+6)%7;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  for(let i=startDay-1;i>=0;i--) { const el=document.createElement('div'); el.className='cal-day other-month'; el.textContent=prevDays-i; grid.appendChild(el); }
+  const today = new Date();
+  for(let d=1;d<=daysInMonth;d++) {
+    const el=document.createElement('div'); el.className='cal-day'; el.textContent=d;
+    const thisDate = new Date(calYear, calMonth, d);
+    const isPast = thisDate < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if(d===today.getDate() && calMonth===today.getMonth() && calYear===today.getFullYear()) el.classList.add('today');
+    if(selectedDate && d===selectedDate.getDate() && calMonth===selectedDate.getMonth() && calYear===selectedDate.getFullYear()) el.classList.add('selected');
+    if (isPast) {
+      el.classList.add('past-day');
+    } else if (isDayFullyBooked(d)) {
+      el.classList.add('fully-booked');
+    } else {
+      el.onclick = () => { selectedDate=new Date(calYear,calMonth,d); renderCalendar(); renderTimeSlots(); };
+    }
+    grid.appendChild(el);
+  }
+  const remaining = 42 - grid.children.length;
+  for(let i=1;i<=remaining;i++) { const el=document.createElement('div'); el.className='cal-day other-month'; el.textContent=i; grid.appendChild(el); }
+}
+
+async function calNav(dir) {
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  await loadMonthReservations();
+  renderCalendar();
+}
+
+async function renderTimeSlots() {
+  const container = document.getElementById('timeSlotsContainer'); container.style.display = 'block';
+  const dd=selectedDate.getDate(), mm=selectedDate.getMonth()+1;
+  const court = courts[selectedCourt];
+  document.getElementById('timeSlotsTitle').textContent = court.name + ' — ' + dd+'.'+mm+'.'+selectedDate.getFullYear();
+  const grid = document.getElementById('timeSlots'); grid.innerHTML = '';
+  selectedSlot = null; document.getElementById('bookingForm').classList.remove('visible');
+
+  const dateStr = selectedDate.getFullYear() + '-' + String(mm).padStart(2,'0') + '-' + String(dd).padStart(2,'0');
+  const dayRes = getReservationsForDate(dateStr);
+  const bookedHours = new Set();
+  dayRes.forEach(r => {
+    if (r.time_from) {
+      const h = parseInt(r.time_from.split(':')[0]);
+      bookedHours.add(h);
+    }
+  });
+
+  for(let h=8;h<=21;h++) {
+    const booked = bookedHours.has(h);
+    const el = document.createElement('div');
+    el.className = 'time-slot' + (booked ? ' booked' : '');
+    el.innerHTML = '<div class="time">' + h + ':00 – ' + (h+1) + ':00</div><div class="status">' + (booked?'Obsazeno':'Volne') + '</div>';
+    if(!booked) {
+      el.onclick = () => {
+        document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+        el.classList.add('selected'); selectedSlot = h; showBookingForm();
+      };
+    }
+    grid.appendChild(el);
+  }
+}
+
+function showBookingForm() {
+  document.getElementById('bookingForm').classList.add('visible');
+  const dd=selectedDate.getDate(), mm=selectedDate.getMonth()+1;
+  const court = courts[selectedCourt];
+  document.getElementById('bookingSummary').innerHTML =
+    '<strong>' + court.name + '</strong> | ' + dd+'.'+mm+'.'+selectedDate.getFullYear() +
+    ' | ' + selectedSlot + ':00–' + (selectedSlot+1) + ':00 | <strong style="color:var(--red)">' + court.price + ' Kc</strong>';
+}
+
+function showPayment() {
+  const dd=selectedDate.getDate(), mm=selectedDate.getMonth()+1;
+  const court = courts[selectedCourt];
+  document.getElementById('paymentSummary').textContent =
+    court.name + ' | ' + dd+'.'+mm+'.'+selectedDate.getFullYear() +
+    ' | ' + selectedSlot + ':00–' + (selectedSlot+1) + ':00 | ' + court.price + ' Kc';
+  document.getElementById('paymentModal').classList.add('visible');
+}
+function hidePayment() { document.getElementById('paymentModal').classList.remove('visible'); }
+async function completePayment(method) {
+  hidePayment();
+  if (!sb) { alert('Chyba: databaze neni pripojena.'); return; }
+  const name = document.getElementById('bookingName') ? document.getElementById('bookingName').value : '';
+  const phone = document.getElementById('bookingPhone') ? document.getElementById('bookingPhone').value : '';
+  const email = document.getElementById('bookingEmail') ? document.getElementById('bookingEmail').value : '';
+  if (!name) { alert('Vyplnte jmeno.'); return; }
+  const court = courts[selectedCourt];
+  const dd = selectedDate.getDate(), mm = selectedDate.getMonth()+1;
+  const dateStr = selectedDate.getFullYear() + '-' + String(mm).padStart(2,'0') + '-' + String(dd).padStart(2,'0');
+  const timeFrom = String(selectedSlot).padStart(2,'0') + ':00:00';
+  const timeTo = String(selectedSlot+1).padStart(2,'0') + ':00:00';
+  const {error} = await sb.from('reservations').insert({
+    court_id: court.id,
+    date: dateStr,
+    time_from: timeFrom,
+    time_to: timeTo,
+    customer_name: name,
+    customer_phone: phone,
+    customer_email: email,
+    amount: court.price,
+    payment_method: method,
+    payment_status: 'pending'
+  });
+  if (error) { alert('Chyba pri ukladani rezervace: ' + error.message); return; }
+  alert('Rezervace potvrzena!\n\n' + court.name + ' | ' + dd+'.'+mm+'. | ' + selectedSlot+':00-'+(selectedSlot+1)+':00\nPlatba: ' + method + '\nPotvrzeni bylo odeslano na vas email.');
+  document.getElementById('bookingForm').classList.remove('visible');
+  await loadMonthReservations();
+  renderCalendar();
+}
+
+loadCourtsForReservation();
+loadSiteData();
+
+/* ARTICLE DETAIL */
+function openArticle(title, tag, date, imageUrl, content) {
+  document.getElementById('articleTitle').textContent = title;
+  document.getElementById('articleTag').textContent = tag || 'Klub';
+  document.getElementById('articleDate').textContent = date;
+  document.getElementById('articleCat').textContent = tag || 'Klub';
+  document.getElementById('articleHeroImg').src = imageUrl || 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&q=80';
+  document.getElementById('articleText').textContent = content;
+  go('article-detail');
+}
+
+/* LIGHTBOX */
+function openLightbox(url, title) {
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightboxTitle').textContent = title || '';
+  document.getElementById('lightboxOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightboxOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+/* SMART FACE CROPPING - detect face position and set object-position */
+function smartCrop(img) {
+  if (!img.complete || !img.naturalWidth) { img.onload = function(){ smartCrop(img); }; return; }
+  const canvas = document.createElement('canvas');
+  const size = 80;
+  canvas.width = size;
+  canvas.height = Math.round(size * img.naturalHeight / img.naturalWidth);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  try {
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let skinY = 0, skinCount = 0;
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const i = (y * canvas.width + x) * 4;
+        const r = data[i], g = data[i+1], b = data[i+2];
+        /* Skin tone detection heuristic */
+        if (r > 95 && g > 40 && b > 20 && r > g && r > b &&
+            (r - g) > 15 && (r - Math.min(g, b)) > 15 &&
+            Math.abs(r - g) > 15) {
+          skinY += y;
+          skinCount++;
+        }
+      }
+    }
+    if (skinCount > (canvas.width * canvas.height * 0.02)) {
+      const avgY = skinY / skinCount;
+      const pct = Math.round((avgY / canvas.height) * 100);
+      const clamped = Math.max(10, Math.min(80, pct));
+      img.style.objectPosition = 'center ' + clamped + '%';
+    }
+  } catch(e) { /* CORS or other issue, use default */ }
+}
+
+/* Apply smart crop to all gallery and news images after load */
+function applySmart() {
+  document.querySelectorAll('.gallery-item img, .news-img img, .team-card-img img').forEach(smartCrop);
+}
+window.addEventListener('load', applySmart);
+
+/* MATCH DETAIL */
+const clubLogos = {
+  'MSK Trmice': 'https://www.sportmap.cz/sport/fotbal/sport-klub/msk-trmice-id.png',
+  'FK Střekov': 'https://ui-avatars.com/api/?name=FK+S&background=1a5276&color=fff&size=128&bold=true',
+  'SK Chlumec': 'https://ui-avatars.com/api/?name=SK+C&background=117a65&color=fff&size=128&bold=true',
+  'FK Mojžíř': 'https://ui-avatars.com/api/?name=FK+M&background=6c3483&color=fff&size=128&bold=true',
+  'TJ Svádov': 'https://ui-avatars.com/api/?name=TJ+S&background=b9770e&color=fff&size=128&bold=true',
+  'FK Řetěnice': 'https://ui-avatars.com/api/?name=FK+R&background=2e4053&color=fff&size=128&bold=true',
+  'SK Dobětice': 'https://ui-avatars.com/api/?name=SK+D&background=1e8449&color=fff&size=128&bold=true',
+  'FK Hostovice': 'https://ui-avatars.com/api/?name=FK+H&background=922b21&color=fff&size=128&bold=true',
+  'FK Neštěmice': 'https://ui-avatars.com/api/?name=FK+N&background=154360&color=fff&size=128&bold=true',
+  'TJ Velké Březno': 'https://ui-avatars.com/api/?name=TJ+VB&background=7d6608&color=fff&size=128&bold=true',
+  'SK Tisá': 'https://ui-avatars.com/api/?name=SK+T&background=515a5a&color=fff&size=128&bold=true',
+  'FK Petrovice': 'https://ui-avatars.com/api/?name=FK+P&background=4a235a&color=fff&size=128&bold=true'
+};
+function getClubLogo(name) {
+  return clubLogos[name] || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(name.substring(0,2)) + '&background=666&color=fff&size=128&bold=true');
+}
+/* COOKIE CONSENT */
+function acceptCookies() {
+  localStorage.setItem('msk_cookies', 'all');
+  document.getElementById('cookieConsent').style.display = 'none';
+}
+function declineCookies() {
+  localStorage.setItem('msk_cookies', 'essential');
+  document.getElementById('cookieConsent').style.display = 'none';
+}
+(function() {
+  const c = localStorage.getItem('msk_cookies');
+  if (!c) { document.getElementById('cookieConsent').style.display = 'block'; }
+})();
+
+function showMatchDetail(team1, team2, league, date, time, venue, result, streamUrl) {
+  document.getElementById('mdLeague').textContent = league;
+  document.getElementById('mdTeam1').textContent = team1;
+  document.getElementById('mdTeam2').textContent = team2;
+  document.getElementById('mdLogo1').src = getClubLogo(team1);
+  document.getElementById('mdLogo2').src = getClubLogo(team2);
+  document.getElementById('mdDate').textContent = date;
+  document.getElementById('mdTime').textContent = time;
+  document.getElementById('mdVenue').textContent = venue;
+  const resEl = document.getElementById('mdResult');
+  if (result) { resEl.textContent = result; resEl.style.display = 'block'; document.getElementById('mdVsBadge').style.display = 'none'; }
+  else { resEl.style.display = 'none'; document.getElementById('mdVsBadge').style.display = 'flex'; }
+  const streamRow = document.getElementById('mdStreamRow');
+  if (streamUrl) { streamRow.style.display = 'flex'; document.getElementById('mdStreamLink').href = streamUrl; }
+  else { streamRow.style.display = 'none'; }
+  document.getElementById('matchDetailModal').classList.add('visible');
+}
+</script>
+</body>
+</html>
